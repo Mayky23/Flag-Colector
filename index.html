@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flag Colector</title>
+    <meta name="description" content="Write-ups de máquinas resueltas de TryHackMe, Hack The Box y VulnHub, con buscador por nombre, técnica, dificultad y sistema.">
     <link rel="stylesheet" href="assets/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -21,16 +22,16 @@
         <div class="search-container">
             <div class="search-box">
                 <i class="fas fa-search search-icon"></i>
-                <input type="text" placeholder="Buscar máquinas por nombre, IP, técnica..." class="search-input">
+                <input type="search" id="search" placeholder="Buscar máquinas por nombre, IP, técnica..." aria-label="Buscar máquinas" class="search-input">
                 <div class="search-filters">
-                    <select class="filter-select">
+                    <select class="filter-select" id="platform-filter" aria-label="Plataforma">
                         <option value="">Todas las plataformas</option>
                         <option value="thm">THM</option>
                         <option value="htb">HTB</option>
                         <option value="vulnhub">VulnHub</option>
                     </select>
                     
-                    <select class="filter-select">
+                    <select class="filter-select" id="difficulty-filter" aria-label="Dificultad">
                         <option value="">Todos los niveles</option>
                         <option value="easy">Fácil</option>
                         <option value="medium">Medio</option>
@@ -38,7 +39,7 @@
                         <option value="insane">Insano</option>
                     </select>
                     
-                    <select class="filter-select">
+                    <select class="filter-select" id="os-filter" aria-label="Sistema operativo">
                         <option value="">Todos los SO</option>
                         <option value="linux">Linux</option>
                         <option value="windows">Windows</option>
@@ -52,10 +53,10 @@
         </div>
         
         <div class="stats-bar">
-            <span class="machines-count"><i class="fas fa-server"></i> 5 máquinas disponibles</span>
+            <span class="machines-count" role="status"><i class="fas fa-server" aria-hidden="true"></i> <span id="machines-count">8 máquinas disponibles</span></span>
             <div class="sort-options">
-                <span>Ordenar por:</span>
-                <select class="sort-select">
+                <label for="sort">Ordenar por:</label>
+                <select class="sort-select" id="sort">
                     <option value="name">Nombre (A-Z)</option>
                     <option value="difficulty">Dificultad</option>
                     <option value="platform">Plataforma</option>
@@ -72,6 +73,7 @@
                     <span class="difficulty easy"><i class="fas fa-skull"></i> Fácil</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> THM</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.10.204.93</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -95,6 +97,7 @@
                     <span class="difficulty medium"><i class="fas fa-skull"></i> Medio</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> THM</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i>  10.10.181.154</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -119,6 +122,7 @@
                     <span class="difficulty medium"><i class="fas fa-skull"></i> Medio</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> VulnHub</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.0.2.6</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -143,6 +147,7 @@
                     <span class="difficulty medium"><i class="fas fa-skull"></i> Medio</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> THM</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.10.204.70</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -167,6 +172,7 @@
                     <span class="difficulty medium"><i class="fas fa-skull"></i> Medio</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> THM</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.10.31.72</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -191,6 +197,7 @@
                     <span class="difficulty easy"><i class="fas fa-skull"></i> Fácil</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> THM</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.10.203.95</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -214,6 +221,7 @@
                     <span class="difficulty easy"><i class="fas fa-skull"></i> Fácil</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> THM</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.10.144.45</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -234,10 +242,11 @@
             <!-- Máquina 8 -->
             <div class="machine-card" data-difficulty="easy" data-os="linux" data-platform="vulnhub">
                 <div class="machine-header">
-                    <h3>Dijinn 3</h3>
+                    <h3>Djinn 3</h3>
                     <span class="difficulty easy"><i class="fas fa-skull"></i> Fácil</span>
                 </div>
                 <div class="machine-meta">
+                    <span class="platform"><i class="fas fa-flag" aria-hidden="true"></i> VulnHub</span>
                     <span class="ip-address"><i class="fas fa-network-wired"></i> 10.0.2.7</span>
                     <span class="os linux"><i class="fab fa-linux"></i> Linux</span>
                 </div>
@@ -255,6 +264,8 @@
             </div>
 
         </div>
+
+        <p class="no-results" id="no-results" hidden>No hay máquinas que coincidan con la búsqueda.</p>
     </main>
     
     <footer>
