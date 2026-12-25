@@ -1,5 +1,10 @@
 # 🚩 Flag Collector
 
+![License](https://img.shields.io/badge/license-MIT-green)
+![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-222222?logo=githubpages&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+
 🌐 **Live project:**  
 https://mayky23.github.io/Flag-Colector/
 
@@ -113,3 +118,9 @@ https://mayky23.github.io
 
 💼 **LinkedIn**  
 https://www.linkedin.com/in/mardh
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE). © 2026 Miguel Ángel Roldán de Haro ([Mayky23](https://github.com/Mayky23)).
