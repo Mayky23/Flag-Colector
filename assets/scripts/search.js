@@ -1,106 +1,59 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.querySelector('.search-input');
-    const filterSelects = document.querySelectorAll('.filter-select');
-    const exactMatchCheckbox = document.getElementById('exact-match');
-    const sortSelect = document.querySelector('.sort-select');
-    const machinesGrid = document.querySelector('.machines-grid');
-    const machinesCount = document.querySelector('.machines-count');
-    
-    const allMachines = Array.from(document.querySelectorAll('.machine-card'));
-    
-    // Mapeo de dificultad
-    const difficultyMap = {
-        'fácil': 'easy',
-        'medio': 'medium',
-        'difícil': 'hard',
-        'insano': 'insane'
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('search');
+    const platformFilter = document.getElementById('platform-filter');
+    const difficultyFilter = document.getElementById('difficulty-filter');
+    const osFilter = document.getElementById('os-filter');
+    const exactMatch = document.getElementById('exact-match');
+    const sortSelect = document.getElementById('sort');
+    const grid = document.querySelector('.machines-grid');
+    const count = document.getElementById('machines-count');
+    const noResults = document.getElementById('no-results');
+
+    const DIFFICULTY_ORDER = { easy: 1, medium: 2, hard: 3, insane: 4 };
+
+    // El texto de cada tarjeta se lee una sola vez.
+    const machines = Array.from(grid.querySelectorAll('.machine-card'), (card) => ({
+        card,
+        name: card.querySelector('h3').textContent.trim(),
+        text: normalize([
+            ...card.querySelectorAll('h3, .machine-meta span, .difficulty, .machine-techniques li')
+        ].map((element) => element.textContent).join(' ')),
+        ...card.dataset
+    }));
+
+    const sorters = {
+        name: (a, b) => a.name.localeCompare(b.name, 'es', { numeric: true }),
+        difficulty: (a, b) => DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty] || sorters.name(a, b),
+        platform: (a, b) => a.platform.localeCompare(b.platform) || sorters.name(a, b)
     };
 
-    function init() {
-        updateCount(allMachines.length);
-        setupEventListeners();
-        filterMachines();
+    // Sin mayúsculas, tildes ni espacios repetidos: "Fácil" se encuentra escribiendo "facil".
+    function normalize(text) {
+        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
     }
 
-    function setupEventListeners() {
-        searchInput.addEventListener('input', filterMachines);
-        filterSelects.forEach(select => select.addEventListener('change', filterMachines));
-        exactMatchCheckbox.addEventListener('change', filterMachines);
-        sortSelect.addEventListener('change', () => sortMachines());
+    function matchesSearch(machine) {
+        const term = normalize(searchInput.value);
+        return exactMatch.checked
+            ? machine.text.includes(term)
+            : term.split(' ').every((word) => machine.text.includes(word));
     }
 
-    function filterMachines() {
-        const filters = {
-            platform: document.querySelectorAll('.filter-select')[0].value,
-            difficulty: document.querySelectorAll('.filter-select')[1].value,
-            os: document.querySelectorAll('.filter-select')[2].value,
-            searchTerm: searchInput.value.toLowerCase(),
-            exactMatch: exactMatchCheckbox.checked
-        };
+    function render() {
+        const visible = machines
+            .filter((machine) => !platformFilter.value || machine.platform === platformFilter.value)
+            .filter((machine) => !difficultyFilter.value || machine.difficulty === difficultyFilter.value)
+            .filter((machine) => !osFilter.value || machine.os === osFilter.value)
+            .filter(matchesSearch)
+            .sort(sorters[sortSelect.value]);
 
-        const filtered = allMachines.filter(machine => {
-            return matchPlatform(machine, filters.platform) &&
-                    matchDifficulty(machine, filters.difficulty) &&
-                    matchOS(machine, filters.os) &&
-                    matchSearch(machine, filters.searchTerm, filters.exactMatch);
-        });
-
-        sortMachines(filtered);
-        updateCount(filtered.length);
+        grid.replaceChildren(...visible.map((machine) => machine.card));
+        count.textContent = visible.length === 1 ? '1 máquina disponible' : `${visible.length} máquinas disponibles`;
+        noResults.hidden = visible.length > 0;
     }
 
-    function matchPlatform(machine, filter) {
-        if (!filter) return true;
-        return machine.dataset.platform === filter;
-    }
-
-    function matchDifficulty(machine, filter) {
-        if (!filter) return true;
-        return machine.dataset.difficulty === filter;
-    }
-
-    function matchOS(machine, filter) {
-        if (!filter) return true;
-        return machine.dataset.os === filter;
-    }
-
-    function matchSearch(machine, term, exact) {
-        if (!term) return true;
-        
-        const content = [
-            machine.querySelector('h3').textContent,
-            machine.querySelector('.ip-address').textContent,
-            ...Array.from(machine.querySelectorAll('.machine-techniques li')).map(li => li.textContent)
-        ].join(' ').toLowerCase();
-
-        return exact ? content.includes(term) : 
-                    term.split(' ').every(word => content.includes(word));
-    }
-
-    function sortMachines(machines = allMachines) {
-        const sorted = [...machines].sort((a, b) => {
-            switch(sortSelect.value) {
-                case 'name':
-                    return a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent);
-                
-                case 'difficulty':
-                    const order = {easy: 1, medium: 2, hard: 3, insane: 4};
-                    return order[a.dataset.difficulty] - order[b.dataset.difficulty];
-                
-                case 'platform':
-                    return a.dataset.platform.localeCompare(b.dataset.platform);
-                
-                default: return 0;
-            }
-        });
-
-        machinesGrid.innerHTML = '';
-        sorted.forEach(m => machinesGrid.appendChild(m));
-    }
-
-    function updateCount(count) {
-        machinesCount.innerHTML = `<i class="fas fa-server"></i> ${count} máquina${count !== 1 ? 's' : ''} disponible${count !== 1 ? 's' : ''}`;
-    }
-
-    init();
+    searchInput.addEventListener('input', render);
+    [platformFilter, difficultyFilter, osFilter, exactMatch, sortSelect]
+        .forEach((control) => control.addEventListener('change', render));
+    render();
 });
