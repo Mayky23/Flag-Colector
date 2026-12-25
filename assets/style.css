@@ -174,7 +174,7 @@ main {
     gap: 10px;
 }
 
-.sort-options span {
+.sort-options label {
     font-size: 0.9rem;
     color: var(--text-secondary);
 }
@@ -192,6 +192,12 @@ main {
 }
 
 /* Grid de máquinas */
+.no-results {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
 .machines-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -234,13 +240,13 @@ main {
     font-size: 0.9rem;
 }
 
-.ip-address, .os {
+.platform, .ip-address, .os {
     display: flex;
     align-items: center;
     gap: 5px;
 }
 
-.ip-address i, .os i {
+.platform i, .ip-address i, .os i {
     font-size: 0.9rem;
 }
 
